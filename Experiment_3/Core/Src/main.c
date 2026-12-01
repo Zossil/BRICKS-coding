@@ -43,7 +43,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+volatile uint8_t key_flag = 0; // Flag to indicate button press
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -88,9 +88,6 @@ int main(void)
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
   
-// 定义两个独立的计时变量
-static uint32_t tick_1 = 0; 
-static uint32_t tick_2 = 0;
 
 
   /* USER CODE END 2 */
@@ -100,39 +97,18 @@ static uint32_t tick_2 = 0;
   while (1)
   {
     /* USER CODE END WHILE */
-  
+
     /* USER CODE BEGIN 3 */
 
-    // 按键1 (PB1) 控制 灯1 (PA0)
-    if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_1) == GPIO_PIN_RESET) 
+    if (key_flag == 1)
     {
-      // 条件1：按键按下 -> 常亮
-      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET); 
-    }
-    else 
-    {
-      // 条件2：按键松开 -> 500ms闪烁
-      if (HAL_GetTick() - tick_1 >= 500) 
-      {
-        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0); // 翻转灯1状态
-        tick_1 = HAL_GetTick(); // 更新灯1的上次翻转时间
-      }
-    }
+      HAL_Delay(200); // Debounce delay
 
-    // 按键2 (PB11) 控制 灯2 (PA1)
-    if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_11) == GPIO_PIN_RESET) 
-    {
-      // 条件1：按键按下 -> 常亮
-      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET); 
-    }
-    else 
-    {
-      // 条件2：按键松开 -> 500ms闪烁
-      if (HAL_GetTick() - tick_2 >= 500) 
+      if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET)
       {
-        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1); // 翻转灯2状态
-        tick_2 = HAL_GetTick(); // 更新灯2的上次翻转时间
+        HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13); // Toggle LED
       }
+      key_flag = 0; // Reset the flag
     }
   }
   /* USER CODE END 3 */
@@ -178,7 +154,13 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  if (GPIO_Pin == GPIO_PIN_0)
+  {
+    key_flag = 1;
+  }
+}
 /* USER CODE END 4 */
 
 /**
