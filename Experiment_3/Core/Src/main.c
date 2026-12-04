@@ -104,7 +104,7 @@ int main(void)
     {
       HAL_Delay(200); // Debounce delay
 
-      if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET)
+      if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_RESET)
       {
         HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13); // Toggle LED
       }
